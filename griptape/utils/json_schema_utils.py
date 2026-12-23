@@ -53,7 +53,8 @@ def resolve_refs(schema: dict[str, Any]) -> dict[str, Any]:
             # If this node is a reference to something in #/$defs/...
             ref = node.get("$ref")
             if isinstance(ref, str) and ref.startswith("#/$defs/"):
-                def_name = ref.replace("#/$defs/", "")
+                # RFC 6901: decode ~1 first so ~01 stays a literal ~1.
+                def_name = ref.removeprefix("#/$defs/").replace("~1", "/").replace("~0", "~")
                 if def_name in defs:
                     # Replace the entire node with the referenced definition.
                     return _resolve(deepcopy(defs[def_name]))

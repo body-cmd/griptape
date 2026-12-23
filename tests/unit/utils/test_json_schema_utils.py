@@ -124,3 +124,12 @@ class TestJsonSchemaUtils:
         with expected_exception:
             strict_json_schema = resolve_refs(output_json_schema)
             assert strict_json_schema == expected_json_schema
+
+    @pytest.mark.parametrize(("name", "token"), [("a/b", "a~1b"), ("a~b", "a~0b"), ("a~1b", "a~01b")])
+    def test_resolve_escaped_definition_name(self, name, token):
+        schema = {
+            "$defs": {name: {"type": "string"}, token: {"type": "integer"}},
+            "properties": {"foo": {"$ref": f"#/$defs/{token}"}},
+        }
+
+        assert resolve_refs(schema)["properties"]["foo"] == {"type": "string"}
